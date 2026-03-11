@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OptiCost – Lens Raw Material Cost Estimator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── THEMES ──────────────────────────────────────── */
+:root{
+  --bg:#060e18;--topbar:#020a12;--surface:#0c1d30;--footer:#010709;
+  --surf2:#091624;--inp:#040f1c;--inp-brd:#1a8ad4;--accent:#22d3ee;
+  --accent2:#c084fc;--green:#4ade80;--amber:#fbbf24;--red:#f87171;
+  --text:#e8f4ff;--muted:#7db0cc;--border:#0e2e4e;--tag-txt:#060e18;
+  --footer-txt:#3e7498;--lens-fill1:rgba(6,34,90,0.65);--lens-fill2:rgba(14,60,140,0.48);
+  --radius:10px;
+}
+[data-theme="light"]{
+  --bg:#f4f7fb;--topbar:#ffffff;--surface:#ffffff;--footer:#e2e8f0;
+  --surf2:#eaf0f7;--inp:#f8fafc;--inp-brd:#3b82f6;--accent:#1d4ed8;
+  --accent2:#7c3aed;--green:#16a34a;--amber:#b45309;--red:#dc2626;
+  --text:#0f172a;--muted:#475569;--border:#cbd5e1;--tag-txt:#ffffff;
+  --footer-txt:#334155;--lens-fill1:rgba(30,80,180,0.55);--lens-fill2:rgba(60,130,220,0.38);
+}
+[data-theme="white"]{
+  --bg:#ffffff;--topbar:#ffffff;--surface:#f8f8f8;--footer:#ececec;
+  --surf2:#f0f0f0;--inp:#ffffff;--inp-brd:#888;--accent:#222222;
+  --accent2:#555555;--green:#166534;--amber:#92400e;--red:#b91c1c;
+  --text:#111111;--muted:#555555;--border:#dddddd;--tag-txt:#ffffff;
+  --footer-txt:#444444;--lens-fill1:rgba(0,0,0,0.12);--lens-fill2:rgba(0,0,0,0.06);
+}
+[data-theme="warm"]{
+  --bg:#1a1208;--topbar:#120d04;--surface:#231808;--footer:#0d0904;
+  --surf2:#1c1306;--inp:#120d04;--inp-brd:#c47c20;--accent:#f59e0b;
+  --accent2:#f87171;--green:#4ade80;--amber:#fbbf24;--red:#f87171;
+  --text:#fef3c7;--muted:#b08040;--border:#3d2a0a;--tag-txt:#120d04;
+  --footer-txt:#8a6030;--lens-fill1:rgba(60,30,5,0.65);--lens-fill2:rgba(100,55,10,0.48);
+}
+[data-theme="green"]{
+  --bg:#071810;--topbar:#030f08;--surface:#0a2415;--footer:#020c05;
+  --surf2:#071a0e;--inp:#030f08;--inp-brd:#16a34a;--accent:#4ade80;
+  --accent2:#22d3ee;--green:#4ade80;--amber:#fbbf24;--red:#f87171;
+  --text:#ecfdf5;--muted:#6aad80;--border:#0d3a1c;--tag-txt:#030f08;
+  --footer-txt:#3a7a50;--lens-fill1:rgba(5,40,15,0.65);--lens-fill2:rgba(10,70,30,0.48);
+}
+[data-theme="steel"]{
+  --bg:#0f1923;--topbar:#0a1218;--surface:#162030;--footer:#080f16;
+  --surf2:#111c2a;--inp:#0a1218;--inp-brd:#4a90d9;--accent:#5ba8e5;
+  --accent2:#7ecfff;--green:#56d364;--amber:#e3a835;--red:#f07070;
+  --text:#ddeeff;--muted:#7a9ec0;--border:#1e3a55;--tag-txt:#0a1218;
+  --footer-txt:#4a7ea0;--lens-fill1:rgba(10,40,80,0.70);--lens-fill2:rgba(20,70,130,0.50);
+}
+[data-theme="purple"]{
+  --bg:#0e0818;--topbar:#080510;--surface:#160d28;--footer:#060410;
+  --surf2:#110920;--inp:#080510;--inp-brd:#7c3aed;--accent:#a78bfa;
+  --accent2:#f472b6;--green:#4ade80;--amber:#fbbf24;--red:#f87171;
+  --text:#f3e8ff;--muted:#9d78c4;--border:#2d1a4e;--tag-txt:#080510;
+  --footer-txt:#7a50a0;--lens-fill1:rgba(40,10,80,0.70);--lens-fill2:rgba(70,20,140,0.50);
+}
+[data-theme="red"]{
+  --bg:#180808;--topbar:#100404;--surface:#280d0d;--footer:#0d0303;
+  --surf2:#1e0909;--inp:#100404;--inp-brd:#b91c1c;--accent:#f87171;
+  --accent2:#fbbf24;--green:#4ade80;--amber:#fbbf24;--red:#f87171;
+  --text:#fff0f0;--muted:#c07070;--border:#4e1010;--tag-txt:#100404;
+  --footer-txt:#904040;--lens-fill1:rgba(80,10,10,0.70);--lens-fill2:rgba(140,20,20,0.50);
+}
+
+/* ── THEME SWITCHER SIDE PANEL ───────────────────── */
+.theme-fab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:200;
+  display:flex;flex-direction:column;gap:0}
+.theme-fab-btn{background:var(--surf2);border:1px solid var(--border);border-right:none;
+  color:var(--accent);font-size:.6rem;font-weight:700;padding:9px 6px;cursor:pointer;
+  writing-mode:vertical-rl;letter-spacing:1px;transition:background .2s;
+  border-radius:8px 0 0 8px;width:22px}
+.theme-fab-btn:hover{background:var(--border)}
+.theme-panel{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:199;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px 0 0 10px;
+  padding:10px 8px;display:none;flex-direction:column;gap:5px;box-shadow:-4px 0 20px rgba(0,0,0,0.4);
+  max-height:90vh;overflow-y:auto}
+.theme-panel.open{display:flex}
+.theme-swatch{width:100px;padding:7px 10px;border-radius:7px;border:2px solid transparent;
+  cursor:pointer;font-size:.75rem;font-weight:700;text-align:center;transition:all .18s}
+.theme-swatch:hover{border-color:var(--accent)}
+.theme-swatch.active{border-color:var(--accent)!important}
+
+*{margin:0;padding:0;box-sizing:border-box}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--topbar);padding:10px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-box{display:flex;flex-direction:column;line-height:1.1}
+.logo-title{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;color:var(--accent);letter-spacing:2px}
+.logo-sub{font-size:.68rem;color:var(--muted)}
+header .spacer{flex:1}
+.hbtn{background:var(--surf2);border:none;color:var(--accent);font-family:'Nunito',sans-serif;font-size:.73rem;font-weight:700;padding:5px 11px;border-radius:6px;cursor:pointer;transition:background .2s}
+.hbtn:hover{background:var(--border)}.hbtn.red{color:var(--red)}
+.infostrip{background:var(--surf2);padding:4px 16px;display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);border-bottom:1px solid var(--border)}
+.infostrip .user{color:var(--green);font-weight:700}
+.tabs{background:var(--surf2);display:flex;gap:3px;padding:5px 6px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab{background:none;border:none;color:var(--text);font-family:'Nunito',sans-serif;font-size:.83rem;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.tab:hover{background:var(--border)}.tab.active{background:var(--accent);color:var(--tag-txt)}
+main{flex:1;overflow-y:auto;padding:12px 12px 82px}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--surface);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.sec-hdr{font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:700;color:var(--accent2);letter-spacing:1.5px;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.field-lbl{font-size:.8rem;color:var(--text);margin-bottom:4px;margin-top:9px;font-weight:600}
+.field-lbl:first-child{margin-top:0}
+input[type=text],input[type=number],input[type=password],select{
+  width:100%;background:var(--inp);border:1.5px solid var(--inp-brd);border-radius:8px;
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:.88rem;padding:9px 12px;outline:none;transition:border-color .18s}
+input:focus,select:focus{border-color:var(--accent)}
+select{appearance:none;cursor:pointer}
+select option{background:var(--inp)}
+.row2{display:flex;gap:8px}.row2>*{flex:1}.row2>.narrow{flex:0 0 88px}
+.chk-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--muted)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.density-tag{font-size:.9rem;font-weight:700;color:var(--green);font-family:'Share Tech Mono',monospace}
+.custom-fields{display:none}
+.expr-hint{font-size:.68rem;color:var(--amber);font-weight:400;margin-left:6px}
+.ct-eval{font-size:.74rem;color:var(--green);margin-top:3px;font-family:'Share Tech Mono',monospace;min-height:15px}
+canvas{width:100%;display:block;background:transparent}
+.result-block{background:var(--surface);border-radius:var(--radius);padding:4px 0 8px;min-height:160px;border:1px solid var(--border)}
+.res-title{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;color:var(--accent);letter-spacing:1.5px;padding:10px 16px 6px;border-bottom:1px solid var(--border);margin-bottom:2px}
+.res-section{padding:8px 16px 2px}
+.res-sec-hdr{font-family:'Rajdhani',sans-serif;font-size:.78rem;font-weight:700;color:var(--accent2);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+.res-row{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border-bottom:1px solid rgba(14,46,78,0.5)}
+.res-row:last-child{border-bottom:none}
+.res-lbl{font-size:.78rem;color:var(--muted);font-weight:600;flex:1}
+.res-val{font-family:'Share Tech Mono',monospace;font-size:.82rem;color:var(--text);text-align:right;flex:1}
+.res-val.green{color:var(--green);font-weight:700;font-size:.9rem}
+.res-val.amber{color:var(--amber);font-weight:700;font-size:.9rem}
+.res-val.cyan{color:var(--accent);font-weight:700}
+.res-divider{height:1px;background:var(--border);margin:4px 16px}
+.res-empty{padding:24px 16px;color:var(--muted);font-size:.84rem;font-style:italic}
+.actbar{position:fixed;bottom:34px;left:0;right:0;background:var(--topbar);border-top:1px solid var(--border);padding:6px 10px;display:flex;gap:7px;z-index:100}
+.actbar button{flex:1;padding:10px 4px;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.84rem;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-calc{background:var(--accent);color:var(--tag-txt)}
+.btn-save{background:var(--surf2);color:var(--text);border:1px solid var(--border)!important}
+.btn-reset{background:var(--red);color:#fff}
+footer{background:var(--footer);text-align:center;padding:6px 8px;font-size:.75rem;color:var(--footer-txt);border-top:1px solid var(--border);line-height:1.8;position:fixed;bottom:0;left:0;right:0;font-weight:600}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:var(--surface);border-radius:14px;padding:20px;max-width:400px;width:100%;border:1px solid var(--border);animation:popIn .16s ease;max-height:88vh;overflow-y:auto}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{font-family:'Rajdhani',sans-serif;color:var(--accent);font-size:1.1rem;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.modal p{color:var(--text);font-size:.84rem;line-height:1.65;margin-bottom:14px;white-space:pre-wrap}
+.modal-btns{display:flex;gap:8px}
+.modal-btns button{flex:1;padding:10px;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;font-size:.85rem}
+.mbtn-ok{background:var(--accent);color:var(--tag-txt)}.mbtn-cancel{background:var(--red);color:#fff}
+/* AUTH */
+.auth-banner{background:var(--topbar);padding:18px 16px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.auth-banner .big{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:var(--accent);letter-spacing:3px}
+.auth-banner .sub{font-size:.76rem;color:var(--muted);margin-top:2px}
+.auth-body{flex:1;display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{background:var(--surface);border-radius:14px;padding:22px 20px;width:100%;max-width:360px;border:1px solid var(--border)}
+.auth-card h2{font-family:'Rajdhani',sans-serif;color:var(--accent2);font-size:1rem;letter-spacing:1.5px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.pw-row{display:flex;gap:6px;align-items:flex-end}.pw-row>div{flex:1}
+.eye-btn{background:var(--inp-brd);border:none;color:#fff;font-size:.67rem;font-weight:700;padding:0 9px;border-radius:8px;cursor:pointer;height:38px;font-family:'Nunito',sans-serif;white-space:nowrap}
+.auth-btn{width:100%;padding:10px;margin-top:9px;background:var(--accent);border:none;color:var(--tag-txt);font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;border-radius:8px;cursor:pointer}
+.auth-btn.ghost{background:var(--surf2);color:var(--text)}
+.screen{display:none}.screen.active{display:flex;flex-direction:column;flex:1}
+/* MATERIAL TABLE */
+.mat-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.mat-table th{background:var(--surf2);color:var(--accent);padding:7px 8px;text-align:left;font-family:'Rajdhani',sans-serif;letter-spacing:.8px;border-bottom:1px solid var(--border)}
+.mat-table td{padding:5px 6px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.mat-table tr:hover td{background:rgba(34,211,238,.04)}
+.mat-table input{background:var(--inp);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:4px 7px;font-size:.78rem;width:100%}
+.mat-table input:focus{border-color:var(--accent);outline:none}
+.del-btn{background:var(--red);border:none;color:#fff;border-radius:5px;padding:3px 8px;cursor:pointer;font-size:.72rem;font-weight:700}
+.add-mat-row{display:flex;gap:8px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+.add-mat-row>div{flex:1;min-width:100px}
+.add-mat-row button{padding:9px 14px;background:var(--green);border:none;border-radius:8px;color:var(--tag-txt);font-weight:700;cursor:pointer;font-size:.82rem;white-space:nowrap;flex-shrink:0}
+.mat-save-row{display:flex;gap:8px;margin-top:10px}
+.mat-save-row button{flex:1;padding:9px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;font-family:'Nunito',sans-serif}
+.batch-info{background:var(--surf2);border-radius:8px;padding:7px 14px;margin-bottom:10px;font-size:.79rem;color:var(--muted)}
+.batch-info span{color:var(--amber);font-weight:700}
+@media(min-width:620px){main{max-width:640px;margin:0 auto}.actbar{max-width:640px;left:50%;transform:translateX(-50%)}}
+@media(max-width:400px){
+  .logo-title{font-size:1.2rem}
+  .logo-sub{font-size:.6rem}
+  .hbtn{font-size:.65rem;padding:4px 8px}
+  .tab{font-size:.75rem;padding:5px 10px}
+  main{padding:8px 8px 82px}
+  .card{padding:10px}
+  .actbar button{font-size:.76rem;padding:9px 2px}
+  .res-lbl{font-size:.72rem}
+  .res-val{font-size:.76rem}
+  .theme-swatch{width:88px;font-size:.7rem;padding:6px 8px}
+  input[type=text],input[type=number],input[type=password],select{font-size:.82rem;padding:8px 10px}
+  .field-lbl{font-size:.75rem}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="auth-banner">
+    <div class="big">OptiCost</div>
+    <div class="sub">LRMCE — Lens Raw Material Cost Estimator</div>
+    <div style="font-size:.62rem;color:#2a5270;margin-top:3px">Optics &amp; Allied Engg. Pvt. Ltd.</div>
+  </div>
+  <div class="auth-body">
+    <div class="auth-card">
+      <h2>🔑 LOGIN TO CONTINUE</h2>
+      <div class="field-lbl">Username</div>
+      <input type="text" id="login-user" placeholder="Enter username"/>
+      <div class="field-lbl" style="margin-top:9px">Password</div>
+      <div class="pw-row">
+        <div><input type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="eye-btn" onclick="toggleEye('login-pass',this)">SHOW</button>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">LOGIN</button>
+      <button class="auth-btn ghost" onclick="showScreen('screen-admin')">Create New User Account</button>
+    </div>
+  </div>
+  <footer>Optics &amp; Allied Engg. Pvt. Ltd. (OPTICA) | www.opticsindia.com | +91-9886654729 | <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d7beb9b1b897b8a7a3beb4a4beb9b3beb6f9b4b8ba">[email&#160;protected]</a></footer>
+</div>
+
+<!-- ADMIN AUTH -->
+<div id="screen-admin" class="screen">
+  <div class="auth-banner"><div class="big">OptiCost</div><div class="sub">Admin Authorization</div></div>
+  <div class="auth-body">
+    <div class="auth-card">
+      <h2>🛡 ADMIN AUTHORIZATION</h2>
+      <div class="field-lbl">Admin Username</div>
+      <input type="text" id="admin-user" placeholder="Admin username"/>
+      <div class="field-lbl" style="margin-top:9px">Admin Password</div>
+      <input type="password" id="admin-pass" placeholder="Admin password"/>
+      <button class="auth-btn" onclick="verifyAdmin()">Verify and Continue</button>
+      <button class="auth-btn ghost" onclick="showScreen('screen-login')">← Back to Login</button>
+    </div>
+  </div>
+  <footer>Optics &amp; Allied Engg. Pvt. Ltd. (OPTICA)</footer>
+</div>
+
+<!-- CREATE USER -->
+<div id="screen-create" class="screen">
+  <div class="auth-banner"><div class="big">OptiCost</div><div class="sub">Create New User</div></div>
+  <div class="auth-body">
+    <div class="auth-card">
+      <h2>➕ CREATE NEW USER</h2>
+      <div class="field-lbl">Username</div>
+      <input type="text" id="new-user" placeholder="New username"/>
+      <div class="field-lbl" style="margin-top:9px">Password</div>
+      <input type="password" id="new-pass" placeholder="New password"/>
+      <div class="field-lbl" style="margin-top:9px">Validity (days)</div>
+      <input type="number" id="new-days" value="90" min="1"/>
+      <button class="auth-btn" onclick="doCreateUser()">Create User</button>
+      <button class="auth-btn ghost" onclick="showScreen('screen-login')">← Back to Login</button>
+    </div>
+  </div>
+  <footer>Optics &amp; Allied Engg. Pvt. Ltd. (OPTICA)</footer>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-main" class="screen">
+  <header>
+    <div class="logo-box">
+      <span class="logo-title">OptiCost</span>
+      <span class="logo-sub">Lens Raw Material Cost Estimator</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="hbtn" onclick="showAbout()">INFO</button>
+    <button class="hbtn red" onclick="doLogout()">OUT</button>
+  </header>
+  <div class="infostrip">
+    <span class="user" id="logged-in-label"></span>
+    <span><a href="/cdn-cgi/l/email-protection#7f161119103f100f0b161c0c16111b161e511c1012" style="color:var(--accent);text-decoration:none"><span class="__cf_email__" data-cfemail="80e9eee6efc0eff0f4e9e3f3e9eee4e9e1aee3efed">[email&#160;protected]</span></a> | <a href="https://www.opticsindia.com" target="_blank" style="color:var(--muted);text-decoration:none">opticsindia.com</a></span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('circular',this)">Circular</button>
+    <button class="tab" onclick="switchTab('rectangular',this)">Rect</button>
+    <button class="tab" onclick="switchTab('results',this)">Results</button>
+    <button class="tab" onclick="switchTab('materials',this)">📚 Materials</button>
+  </div>
+
+  <main>
+    <!-- CIRCULAR -->
+    <div id="panel-circular" class="panel active">
+      <div class="card">
+        <div class="sec-hdr">⬡ GENERAL</div>
+        <div class="field-lbl">Material</div>
+        <select id="c-mat" onchange="matChanged('c');liveDrawLens()"></select>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:7px">
+          <span style="font-size:.77rem;color:var(--muted)">Density:</span>
+          <span class="density-tag" id="c-dens-tag">— g/cm³</span>
+        </div>
+        <div id="c-custom-fields" class="custom-fields">
+          <div class="field-lbl">Custom Material Name</div>
+          <input type="text" id="c-cn" placeholder="e.g. LaK50"/>
+          <div class="field-lbl">Custom Density (g/cm³)</div>
+          <input type="number" id="c-cd" placeholder="e.g. 2.51" step="0.001" oninput="liveDrawLens()"/>
+        </div>
+        <div class="field-lbl">Price per gram</div>
+        <div class="row2">
+          <input type="text" id="c-price" placeholder="0.00" inputmode="decimal"/>
+          <select class="narrow" id="c-curr"><option>INR</option><option>USD</option><option>EUR</option><option>RMB</option></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-hdr">📐 DIMENSIONS</div>
+        <div class="field-lbl">Outer Diameter OD (mm)</div>
+        <input type="number" id="c-od" placeholder="e.g. 25.4" step="0.001" oninput="syncCA();liveDrawLens()"/>
+        <div class="chk-row">
+          <input type="checkbox" id="c-od-chk" onchange="syncCA()"/>
+          <label for="c-od-chk">Use OD as both CA1 and CA2</label>
+        </div>
+        <div class="field-lbl">Center Thickness CT (mm)<span class="expr-hint">✦ arithmetic OK: 6+2, 10-0.5</span></div>
+        <input type="text" id="c-ct" placeholder="e.g. 5.0  or  6+2" inputmode="decimal"
+               oninput="evalCT();liveDrawLens()" onblur="evalCT();liveDrawLens()" onkeydown="if(event.key==='Enter'){evalCT();liveDrawLens()}"/>
+        <div class="ct-eval" id="c-ct-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-hdr">◑ SURFACE 1</div>
+        <div class="field-lbl">Surface Type</div>
+        <select id="s1t" onchange="surfChanged()">
+          <option>Plano</option><option>Convex</option><option>Concave</option>
+        </select>
+        <div id="s1-roc-row" style="display:none">
+          <div class="field-lbl">ROC — Radius of Curvature (mm)</div>
+          <input type="number" id="s1ri" placeholder="Positive value" step="0.001" oninput="liveDrawLens()"/>
+        </div>
+        <div class="field-lbl">Clear Aperture CA1 (mm)</div>
+        <div class="row2">
+          <input type="number" id="c-ca1" placeholder="e.g. 23.0" step="0.001" oninput="liveDrawLens()"/>
+          <label style="display:flex;align-items:center;gap:5px;font-size:.77rem;color:var(--muted);flex:0 0 auto">
+            <input type="checkbox" id="s1od" onchange="syncCA()"/> =OD
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-hdr">◐ SURFACE 2</div>
+        <div class="field-lbl">Surface Type</div>
+        <select id="s2t" onchange="surfChanged()">
+          <option>Plano</option><option>Convex</option><option>Concave</option>
+        </select>
+        <div id="s2-roc-row" style="display:none">
+          <div class="field-lbl">ROC — Radius of Curvature (mm)</div>
+          <input type="number" id="s2ri" placeholder="Positive value" step="0.001" oninput="liveDrawLens()"/>
+        </div>
+        <div class="field-lbl">Clear Aperture CA2 (mm)</div>
+        <div class="row2">
+          <input type="number" id="c-ca2" placeholder="e.g. 23.0" step="0.001" oninput="liveDrawLens()"/>
+          <label style="display:flex;align-items:center;gap:5px;font-size:.77rem;color:var(--muted);flex:0 0 auto">
+            <input type="checkbox" id="s2od" onchange="syncCA()"/> =OD
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-hdr">👁 CROSS-SECTION PREVIEW</div>
+        <!-- Live weight summary — updates as you type -->
+        <div id="live-summary" style="display:none;margin-bottom:10px;border-radius:8px;overflow:hidden;border:1px solid var(--border)">
+          <div style="background:var(--surf2);padding:5px 10px;font-family:'Rajdhani',sans-serif;font-size:.72rem;font-weight:700;color:var(--accent2);letter-spacing:1px">⚡ LIVE ESTIMATE</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+            <div style="padding:8px 12px;border-right:1px solid var(--border)">
+              <div style="font-size:.65rem;color:var(--muted);font-weight:600;margin-bottom:2px">LENS WEIGHT</div>
+              <div id="lw-lens-wt" style="font-family:'Share Tech Mono',monospace;font-size:.95rem;color:var(--green);font-weight:700">—</div>
+            </div>
+            <div style="padding:8px 12px">
+              <div style="font-size:.65rem;color:var(--muted);font-weight:600;margin-bottom:2px">BLANK WEIGHT</div>
+              <div id="lw-blank-wt" style="font-family:'Share Tech Mono',monospace;font-size:.95rem;color:var(--amber);font-weight:700">—</div>
+            </div>
+          </div>
+        </div>
+        <canvas id="c-canvas" height="440" style="width:100%;display:block"></canvas>
+        <div style="font-size:.68rem;color:var(--muted);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap">
+          <span>— <span style="color:var(--accent2)">- -</span> CA1</span>
+          <span>— <span style="color:var(--amber)">- -</span> CA2</span>
+          <span>— <span style="color:var(--red)">- -</span> Optical axis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECTANGULAR -->
+    <div id="panel-rectangular" class="panel">
+      <div class="card">
+        <div class="sec-hdr">⬡ GENERAL</div>
+        <div class="field-lbl">Material</div>
+        <select id="r-mat" onchange="matChanged('r');liveDrawRect()"></select>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:7px">
+          <span style="font-size:.77rem;color:var(--muted)">Density:</span>
+          <span class="density-tag" id="r-dens-tag">— g/cm³</span>
+        </div>
+        <div id="r-custom-fields" class="custom-fields">
+          <div class="field-lbl">Custom Material Name</div>
+          <input type="text" id="r-cn" placeholder="e.g. Glass"/>
+          <div class="field-lbl">Custom Density (g/cm³)</div>
+          <input type="number" id="r-cd" placeholder="e.g. 2.51" step="0.001" oninput="liveDrawRect()"/>
+        </div>
+        <div class="field-lbl">Price per gram</div>
+        <div class="row2">
+          <input type="text" id="r-price" placeholder="0.00" inputmode="decimal"/>
+          <select class="narrow" id="r-curr"><option>INR</option><option>USD</option><option>EUR</option><option>RMB</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-hdr">📐 DIMENSIONS</div>
+        <div class="field-lbl">Length L (mm)</div>
+        <input type="number" id="r-L" placeholder="e.g. 50.0" step="0.001" oninput="liveDrawRect()"/>
+        <div class="field-lbl">Width W (mm)</div>
+        <input type="number" id="r-W" placeholder="e.g. 30.0" step="0.001" oninput="liveDrawRect()"/>
+        <div class="field-lbl">Thickness H (mm)</div>
+        <input type="number" id="r-H" placeholder="e.g. 10.0" step="0.001" oninput="liveDrawRect()"/>
+      </div>
+      <div class="card">
+        <div class="sec-hdr">👁 SHAPE PREVIEW</div>
+        <!-- Rect live weight summary -->
+        <div id="r-live-summary" style="display:none;margin-bottom:10px;border-radius:8px;overflow:hidden;border:1px solid var(--border)">
+          <div style="background:var(--surf2);padding:5px 10px;font-family:'Rajdhani',sans-serif;font-size:.72rem;font-weight:700;color:var(--accent2);letter-spacing:1px">⚡ LIVE ESTIMATE</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+            <div style="padding:8px 12px;border-right:1px solid var(--border)">
+              <div style="font-size:.65rem;color:var(--muted);font-weight:600;margin-bottom:2px">BLOCK WEIGHT</div>
+              <div id="r-lw-wt" style="font-family:'Share Tech Mono',monospace;font-size:.95rem;color:var(--green);font-weight:700">—</div>
+            </div>
+            <div style="padding:8px 12px">
+              <div style="font-size:.65rem;color:var(--muted);font-weight:600;margin-bottom:2px">VOLUME</div>
+              <div id="r-lw-vol" style="font-family:'Share Tech Mono',monospace;font-size:.95rem;color:var(--amber);font-weight:700">—</div>
+            </div>
+          </div>
+        </div>
+        <canvas id="r-canvas" height="130"></canvas>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="panel-results" class="panel">
+      <div class="card">
+        <div class="sec-hdr">📊 CALCULATION RESULTS</div>
+        <div class="batch-info">Records this session: <span id="batch-count">0</span></div>
+        <div class="result-block" id="result-text"><div class="res-empty">Run a calculation to see results here.</div></div>
+      </div>
+    </div>
+
+    <!-- MATERIALS LIBRARY -->
+    <div id="panel-materials" class="panel">
+      <div class="card">
+        <div class="sec-hdr">📚 MATERIAL LIBRARY EDITOR</div>
+        <p style="font-size:.74rem;color:var(--muted);margin-bottom:10px;line-height:1.6">
+          Edit material names and densities inline. Click <b style="color:var(--accent)">💾 Save Library</b> to apply changes to dropdowns and persist them in your browser.
+        </p>
+        <div style="overflow-x:auto">
+          <table class="mat-table">
+            <thead><tr><th>#</th><th>Material Name</th><th>Density (g/cm³)</th><th></th></tr></thead>
+            <tbody id="mat-tbody"></tbody>
+          </table>
+        </div>
+        <div class="add-mat-row">
+          <div>
+            <div class="field-lbl">New Material Name</div>
+            <input type="text" id="new-mat-name" placeholder="e.g. N-LAK34"/>
+          </div>
+          <div>
+            <div class="field-lbl">Density</div>
+            <input type="number" id="new-mat-dens" placeholder="2.51" step="0.001"/>
+          </div>
+          <button onclick="addMatRow()">+ Add</button>
+        </div>
+        <div class="mat-save-row">
+          <button onclick="saveMaterials()" style="background:var(--accent);color:var(--tag-txt)">💾 Save Library</button>
+          <button onclick="resetMaterials()" style="background:var(--surf2);color:var(--text);border:1px solid var(--border)">↺ Reset Defaults</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="actbar">
+    <button class="btn-calc" onclick="doCalc()">⚡ Calculate</button>
+    <button class="btn-save" onclick="doSave()">💾 Save CSV</button>
+    <button class="btn-reset" onclick="doReset()">↺ Reset</button>
+  </div>
+  <footer>Optics &amp; Allied Engg. Pvt. Ltd. (OPTICA) | +91-9886654729 | <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bad3d4dcd5fad5caced3d9c9d3d4ded3db94d9d5d7">[email&#160;protected]</a> | www.opticsindia.com</footer>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="modal-title">Info</h3>
+    <p id="modal-msg"></p>
+    <div class="modal-btns" id="modal-btns">
+      <button class="mbtn-ok" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+'use strict';
+// ═══════════════════════════════════════
+//  MATERIAL DATABASE
+// ═══════════════════════════════════════
+const DEFAULT_MATERIALS=[
+  {name:"Germanium",dens:5.323},{name:"Silicon",dens:2.33},
+  {name:"AMTIR-1",dens:4.41},{name:"AMTIR-2",dens:4.50},{name:"AMTIR-5",dens:4.62},
+  {name:"Sapphire",dens:3.98},{name:"BaF2",dens:4.89},{name:"CaF2",dens:3.18},
+  {name:"MgF2",dens:3.18},{name:"LiF",dens:2.64},
+  {name:"ZnSe",dens:5.27},{name:"ZnS-MS",dens:4.09},{name:"IRG22",dens:4.41},
+  {name:"IRG24",dens:4.47},{name:"IRG25",dens:4.66},{name:"IRG27",dens:3.20},
+  {name:"CLEARTRAN",dens:4.09},{name:"Silica Glass",dens:2.20},
+  {name:"7979 Fused Silica R",dens:2.203},{name:"7979 Fused Silica T",dens:2.203},
+  {name:"Fused Silica 7980 0F",dens:2.201},{name:"OE Fused Silica 7980",dens:2.201},
+  {name:"Clearceram-Z",dens:2.55},{name:"B270",dens:2.56},{name:"N-BK7",dens:2.51},
+  {name:"N-F2",dens:2.65},{name:"SF2",dens:3.86},{name:"SF3",dens:4.64},
+  {name:"SF4",dens:4.79},{name:"N-SF5",dens:4.07},{name:"N-SF6",dens:3.37},
+  {name:"N-FK58",dens:3.646},{name:"N-LAK8",dens:3.75},
+  {name:"RG 830",dens:2.94},{name:"RG 850",dens:2.93},{name:"RG1000",dens:2.73},
+  {name:"7979 SP",dens:2.21},{name:"Aluminum",dens:2.70},
+  {name:"Alkali Silicate",dens:3.02},{name:"Aluminosilicate Glass",dens:2.64},
+  {name:"Annealed Glass",dens:2.50},{name:"Borosilicate Glass",dens:2.23},
+  {name:"PMMA (Acrylic)",dens:1.19},{name:"Polycarbonate",dens:1.20}
+];
+let MATERIALS=[];
+function loadMaterials(){
+  try{
+    const s=localStorage.getItem("opticost_materials");
+    if(s){
+      const stored=JSON.parse(s);
+      // If stored list is smaller than defaults, user never updated — use defaults
+      MATERIALS = stored.length >= DEFAULT_MATERIALS.length
+        ? stored
+        : DEFAULT_MATERIALS.map(m=>({...m}));
+    } else {
+      MATERIALS=DEFAULT_MATERIALS.map(m=>({...m}));
+    }
+  } catch{MATERIALS=DEFAULT_MATERIALS.map(m=>({...m}));}
+}
+function persistMaterials(){localStorage.setItem("opticost_materials",JSON.stringify(MATERIALS));}
+function getDens(name){const m=MATERIALS.find(x=>x.name===name);return m?m.dens:null;}
+
+// ═══════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════
+const ADMIN_USER="Optica",ADMIN_PASS="shreeganesha";
+function getUsers(){try{return JSON.parse(localStorage.getItem("opticost_users")||"{}")}catch{return{}}}
+function saveUsers(u){localStorage.setItem("opticost_users",JSON.stringify(u))}
+function doCreateUser(){
+  const u=v("new-user").trim(),p=v("new-pass").trim(),d=parseInt(v("new-days")||"90");
+  if(!u||!p){showModal("Error","Fields cannot be empty.");return}
+  if(isNaN(d)||d<1){showModal("Error","Validity must be a positive number.");return}
+  const users=getUsers(),exp=new Date();exp.setDate(exp.getDate()+d);
+  users[u.toLowerCase()]={password:btoa(p),expires:exp.toISOString()};
+  saveUsers(users);
+  showModal("Success","User '"+u+"' created!\nValid for "+d+" days.",()=>showScreen("screen-login"));
+}
+function authenticate(u,p){
+  const users=getUsers(),rec=users[u.toLowerCase()];
+  if(!rec) return{ok:false,msg:"User does not exist"};
+  try{if(atob(rec.password)!==p) return{ok:false,msg:"Incorrect password"};}
+  catch{return{ok:false,msg:"Corrupt user record"};}
+  if(new Date()>new Date(rec.expires)) return{ok:false,msg:"Password expired."};
+  return{ok:true};
+}
+
+// ═══════════════════════════════════════
+//  SCREENS & TABS
+// ═══════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function toggleEye(id,btn){
+  const i=document.getElementById(id);
+  i.type=i.type==="password"?"text":"password";
+  btn.textContent=i.type==="password"?"SHOW":"HIDE";
+}
+function doLogin(){
+  const u=v("login-user").trim(),p=v("login-pass").trim();
+  if(!u||!p){showModal("Error","Username and password required.");return}
+  const r=authenticate(u,p);
+  if(r.ok){currentUser=u;document.getElementById("logged-in-label").textContent="Logged in: "+u;showScreen("screen-main");}
+  else showModal("Login Failed",r.msg);
+}
+function verifyAdmin(){
+  if(v("admin-user").trim()===ADMIN_USER&&v("admin-pass").trim()===ADMIN_PASS){
+    document.getElementById("admin-user").value="";document.getElementById("admin-pass").value="";
+    showScreen("screen-create");
+  } else showModal("Access Denied","Invalid admin credentials.");
+}
+function doLogout(){
+  showConfirm("Logout","Are you sure you want to log out?",()=>{
+    currentUser=null;
+    document.getElementById("login-user").value="";document.getElementById("login-pass").value="";
+    showScreen("screen-login");
+  });
+}
+let currentTab="circular";
+function switchTab(key,btn){
+  currentTab=key;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("panel-"+key).classList.add("active");
+  if(key==="materials") renderMatTable();
+}
+
+// ═══════════════════════════════════════
+//  MATERIAL DROPDOWNS
+// ═══════════════════════════════════════
+function populateMats(){
+  ["c-mat","r-mat"].forEach(id=>{
+    const sel=document.getElementById(id),cur=sel.value;
+    sel.innerHTML="";
+    MATERIALS.forEach(m=>{const o=document.createElement("option");o.value=m.name;o.textContent=m.name;sel.appendChild(o);});
+    const co=document.createElement("option");co.value="Custom Density";co.textContent="Custom Density";sel.appendChild(co);
+    if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+    matChanged(id==="c-mat"?"c":"r");
+  });
+}
+function matChanged(p){
+  const t=document.getElementById(p+"-mat").value;
+  const tag=document.getElementById(p+"-dens-tag");
+  const cf=document.getElementById(p+"-custom-fields");
+  if(t==="Custom Density"){
+    cf.style.display="block";tag.textContent="Enter density below";tag.style.color="var(--amber)";
+  } else {
+    cf.style.display="none";const d=getDens(t);tag.style.color="var(--green)";
+    tag.textContent=d!=null?d.toFixed(3)+" g/cm³":"—";
+  }
+}
+function surfChanged(){
+  ["s1","s2"].forEach(s=>{
+    const t=document.getElementById(s+"t").value;
+    document.getElementById(s+"-roc-row").style.display=t==="Plano"?"none":"block";
+  });
+  liveDrawLens();
+}
+function syncCA(){
+  const od=parseFloat(document.getElementById("c-od").value)||0;
+  const chk=document.getElementById("c-od-chk").checked;
+  const s1=document.getElementById("s1od").checked;
+  const s2=document.getElementById("s2od").checked;
+  if(chk){
+    ["c-ca1","c-ca2"].forEach(id=>{const e=document.getElementById(id);e.value=od||"";e.disabled=true;});
+    liveDrawLens(); return;
+  }
+  const ca1=document.getElementById("c-ca1"),ca2=document.getElementById("c-ca2");
+  ca1.disabled=s1;ca2.disabled=s2;
+  if(s1&&od) ca1.value=od;
+  if(s2&&od) ca2.value=od;
+  if(!s1) ca1.disabled=false;
+  if(!s2) ca2.disabled=false;
+  liveDrawLens();
+}
+
+// CT expression evaluator
+function safeEval(expr){
+  expr=String(expr).trim().replace(/[^0-9+\-*/().eE ]/g,"");
+  if(!expr) return NaN;
+  try{return Function('"use strict";return ('+expr+')')();}catch{return NaN;}
+}
+function getCTVal(){
+  const raw=v("c-ct").trim();
+  const val=safeEval(raw);
+  return isNaN(val)?parseFloat(raw):val;
+}
+function evalCT(){
+  const raw=v("c-ct").trim(),hint=document.getElementById("c-ct-result");
+  if(!raw){hint.textContent="";return;}
+  const val=safeEval(raw);
+  if(!isNaN(val)&&val>0){hint.textContent="= "+val.toFixed(4)+" mm";hint.style.color="var(--green)";}
+  else if(!isNaN(val)&&val<=0){hint.textContent="⚠ CT must be > 0";hint.style.color="var(--red)";}
+  else{hint.textContent="⚠ Invalid expression";hint.style.color="var(--red)";}
+  liveDrawLens();
+}
+function sf(s,d=0){const val=parseFloat(String(s).replace(",",""));return isNaN(val)?d:val;}
+
+// ═══════════════════════════════════════
+//  MATERIAL LIBRARY EDITOR
+// ═══════════════════════════════════════
+function renderMatTable(){
+  const tb=document.getElementById("mat-tbody");tb.innerHTML="";
+  MATERIALS.forEach((m,i)=>{
+    const tr=document.createElement("tr");
+    tr.dataset.idx=i;
+    tr.innerHTML=`<td style="color:var(--muted);font-size:.74rem;padding-right:4px">${i+1}</td>
+      <td><input type="text" class="mat-name" value="${m.name.replace(/"/g,'&quot;')}" style="width:100%"/></td>
+      <td><input type="number" class="mat-dens" value="${m.dens}" step="0.001" min="0.001" style="max-width:90px"/></td>
+      <td><button class="del-btn" onclick="delMat(${i})">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+function readMatTableIntoMemory(){
+  // Read every row from DOM into MATERIALS array (by row order, not stale index)
+  const rows=[...document.querySelectorAll("#mat-tbody tr")];
+  const updated=[];
+  rows.forEach(tr=>{
+    const nameEl=tr.querySelector(".mat-name");
+    const densEl=tr.querySelector(".mat-dens");
+    const name=(nameEl?nameEl.value.trim():"");
+    const dens=parseFloat(densEl?densEl.value:0);
+    if(name&&dens>0) updated.push({name,dens});
+  });
+  if(updated.length>0) MATERIALS=updated;
+}
+function delMat(i){
+  if(MATERIALS.length<=1){showModal("Error","At least one material must remain.");return;}
+  showConfirm("Delete","Delete '"+MATERIALS[i].name+"'?",()=>{
+    readMatTableIntoMemory();
+    MATERIALS.splice(i,1);
+    renderMatTable();populateMats();
+  });
+}
+function addMatRow(){
+  readMatTableIntoMemory();           // sync any unsaved edits first
+  const name=document.getElementById("new-mat-name").value.trim();
+  const dens=parseFloat(document.getElementById("new-mat-dens").value);
+  if(!name){showModal("Error","Material name required.");return;}
+  if(isNaN(dens)||dens<=0){showModal("Error","Density must be > 0.");return;}
+  if(MATERIALS.find(m=>m.name===name)){showModal("Error","'"+name+"' already exists.");return;}
+  MATERIALS.push({name,dens});
+  document.getElementById("new-mat-name").value="";
+  document.getElementById("new-mat-dens").value="";
+  renderMatTable();populateMats();
+  showModal("Added ✔","'"+name+"' added.\nClick 💾 Save Library to persist permanently.");
+}
+function saveMaterials(){
+  readMatTableIntoMemory();           // pull all edits from DOM → MATERIALS
+  persistMaterials();                 // write to localStorage
+  populateMats();                     // refresh both dropdowns
+  showModal("Saved ✔","Material library saved.\nDropdowns updated with latest changes.");
+}
+function resetMaterials(){
+  showConfirm("Reset Library","Restore factory defaults? Custom additions will be lost.",()=>{
+    MATERIALS=DEFAULT_MATERIALS.map(m=>({...m}));persistMaterials();renderMatTable();populateMats();
+    showModal("Done","Material library reset to defaults.");
+  });
+}
+
+// ═══════════════════════════════════════
+//  CALC ENGINE
+// ═══════════════════════════════════════
+function calcSag(stype,roc,ca){
+  const st=stype.toLowerCase();
+  if(st==="plano") return 0;
+  const R=parseFloat(roc),h=parseFloat(ca)/2;
+  if(isNaN(R)||R<=0) throw new Error("ROC must be a positive number.");
+  if(isNaN(h)||h<=0) throw new Error("CA must be > 0.");
+  if(R<h) throw new Error("ROC "+R.toFixed(3)+" < CA/2 "+h.toFixed(3)+" — invalid geometry.");
+  return R-Math.sqrt(R*R-h*h);
+}
+function edgeThick(s1,s2,ct,g1,g2){
+  let ET=ct;
+  if(s1==="convex") ET-=g1; else if(s1==="concave") ET+=g1;
+  if(s2==="convex") ET-=g2; else if(s2==="concave") ET+=g2;
+  return ET;
+}
+function totalThick(ct,s1,s2,g1,g2){
+  let t=ct;
+  if(s1==="concave") t+=Math.abs(g1);
+  if(s2==="concave") t+=Math.abs(g2);
+  if(["plano","convex"].includes(s1)&&["plano","convex"].includes(s2)) return ct;
+  return t;
+}
+function capVol(dia,sag){
+  sag=Math.abs(sag);if(!sag) return 0;
+  const r=dia/2;return(Math.PI*sag/6)*(3*r*r+sag*sag);
+}
+function lensVol(OD,CA1,CA2,g1,g2,s1,s2,CT){
+  const r=OD/2,ET=edgeThick(s1,s2,CT,g1,g2);
+  const Vc=Math.PI*r*r*ET,tt=totalThick(CT,s1,s2,g1,g2),Vrb=Math.PI*r*r*tt;
+  const c1=capVol(CA1,g1),c2=capVol(CA2,g2);
+  const V1=s1==="convex"?c1:(s1==="concave"?-c1:0);
+  const V2=s2==="convex"?c2:(s2==="concave"?-c2:0);
+  return{Vrb,Vc,Vt:Math.max(Vc+V1+V2,0)};
+}
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let currentUser=null,recs=[];
+
+// ═══════════════════════════════════════
+//  CALCULATE
+// ═══════════════════════════════════════
+function doCalc(){
+  try{
+    if(currentTab==="rectangular") calcRect();
+    else calcCirc();
+    switchTab("results",document.querySelectorAll(".tab")[2]);
+    document.getElementById("batch-count").textContent=recs.length;
+  }catch(e){showModal("Input Error",e.message);}
+}
+function calcCirc(){
+  const sel=v("c-mat"),cur=v("c-curr"),ppg=sf(v("c-price"));
+  let dens,mat;
+  if(sel==="Custom Density"){
+    dens=sf(v("c-cd"));mat=v("c-cn").trim()||"Custom";
+    if(dens<=0) throw new Error("Custom density must be > 0.");
+  } else {dens=getDens(sel);mat=sel;if(!dens) throw new Error("Unknown material.");}
+  const CTv=getCTVal();
+  const OD=sf(v("c-od")),CA1=sf(v("c-ca1")),CA2=sf(v("c-ca2"));
+  if(OD<=0)  throw new Error("Outer Diameter must be > 0.");
+  if(isNaN(CTv)||CTv<=0) throw new Error("Center Thickness must be > 0 (check expression).");
+  if(CA1<=0) throw new Error("CA1 must be > 0.");
+  if(CA2<=0) throw new Error("CA2 must be > 0.");
+  if(CA1>OD) throw new Error("CA1 cannot exceed OD.");
+  if(CA2>OD) throw new Error("CA2 cannot exceed OD.");
+  const s1=v("s1t").toLowerCase(),s2=v("s2t").toLowerCase();
+  const g1=calcSag(s1,v("s1ri"),CA1),g2=calcSag(s2,v("s2ri"),CA2);
+  const tt=totalThick(CTv,s1,s2,g1,g2),ET=edgeThick(s1,s2,CTv,g1,g2);
+  const {Vrb,Vt}=lensVol(OD,CA1,CA2,g1,g2,s1,s2,CTv);
+  const Vtc=Vt/1000,wt=Vtc*dens,cost=wt*ppg;
+  const Vrbc=Vrb/1000,rwt=Vrbc*dens,rcost=rwt*ppg;
+  const sd1=s1==="convex"?g1:(s1==="concave"?-g1:0);
+  const sd2=s2==="convex"?g2:(s2==="concave"?-g2:0);
+  drawLensCanvas("c-canvas",{OD,CT:CTv,CA1,CA2,s1,s2,g1:Math.abs(g1),g2:Math.abs(g2)});
+  function row(lbl,val,cls=""){return`<div class="res-row"><span class="res-lbl">${lbl}</span><span class="res-val ${cls}">${val}</span></div>`;}
+  document.getElementById("result-text").innerHTML=`
+<div class="res-title">🔵 CIRCULAR LENS RESULTS</div>
+<div class="res-section">
+  <div class="res-sec-hdr">Material</div>
+  ${row("Material",mat)}
+  ${row("Density",dens.toFixed(4)+" g/cm³")}
+  ${row("Price / gram",cur+" "+ppg.toFixed(4))}
+</div><div class="res-divider"></div>
+<div class="res-section">
+  <div class="res-sec-hdr">Sag</div>
+  ${row("Surface 1 (CA="+CA1+" mm)",(sd1>=0?"+":"")+sd1.toFixed(4)+" mm")}
+  ${row("Surface 2 (CA="+CA2+" mm)",(sd2>=0?"+":"")+sd2.toFixed(4)+" mm")}
+</div><div class="res-divider"></div>
+<div class="res-section">
+  <div class="res-sec-hdr">Thickness</div>
+  ${row("Center CT",CTv.toFixed(4)+" mm")}
+  ${row("Edge",ET.toFixed(4)+" mm")}
+  ${row("Blank Total",tt.toFixed(4)+" mm")}
+</div><div class="res-divider"></div>
+<div class="res-section">
+  <div class="res-sec-hdr">Finished Lens</div>
+  ${row("Volume",Vtc.toFixed(4)+" cm³")}
+  ${row("Weight",wt.toFixed(4)+" g")}
+  ${row("COST",cur+" "+cost.toFixed(2),"green")}
+</div><div class="res-divider"></div>
+<div class="res-section">
+  <div class="res-sec-hdr">Raw Blank</div>
+  ${row("Volume",Vrbc.toFixed(4)+" cm³")}
+  ${row("Weight",rwt.toFixed(4)+" g")}
+  ${row("COST",cur+" "+rcost.toFixed(2),"amber")}
+</div>`;
+  recs.push({
+    "Aperture":"Circular","Lens No":recs.length+1,"Material":mat,
+    "Density(g/cm3)":dens.toFixed(3),"Price/gram":cur+" "+ppg.toFixed(4),
+    "OD(mm)":OD,"CT(mm)":CTv.toFixed(4),
+    "S1":v("s1t"),"ROC1(mm)":s1==="plano"?"Inf":v("s1ri"),"CA1(mm)":CA1,
+    "S2":v("s2t"),"ROC2(mm)":s2==="plano"?"Inf":v("s2ri"),"CA2(mm)":CA2,
+    "Sag1(mm)":sd1.toFixed(4),"Sag2(mm)":sd2.toFixed(4),
+    "Edge(mm)":ET.toFixed(4),"BlankThk(mm)":tt.toFixed(4),
+    "LensVol(cm3)":Vtc.toFixed(4),"LensWt(g)":wt.toFixed(4),
+    "LensCost":cur+" "+cost.toFixed(2),
+    "BlankVol(cm3)":Vrbc.toFixed(4),"BlankWt(g)":rwt.toFixed(4),
+    "BlankCost":cur+" "+rcost.toFixed(2)
+  });
+}
+function calcRect(){
+  const sel=v("r-mat"),cur=v("r-curr"),ppg=sf(v("r-price"));
+  let dens,mat;
+  if(sel==="Custom Density"){
+    dens=sf(v("r-cd"));mat=v("r-cn").trim()||"Custom";
+    if(dens<=0) throw new Error("Custom density must be > 0.");
+  } else {dens=getDens(sel);mat=sel;if(!dens) throw new Error("Unknown material.");}
+  const L=sf(v("r-L")),W=sf(v("r-W")),H=sf(v("r-H"));
+  if(L<=0||W<=0||H<=0) throw new Error("Length, Width and Thickness must all be > 0.");
+  const Vtc=L*W*H/1000,wt=Vtc*dens,cost=wt*ppg;
+  drawRectCanvas("r-canvas",{L,H});
+  function row(lbl,val,cls=""){return`<div class="res-row"><span class="res-lbl">${lbl}</span><span class="res-val ${cls}">${val}</span></div>`;}
+  document.getElementById("result-text").innerHTML=`
+<div class="res-title">🟦 RECTANGULAR BLOCK RESULTS</div>
+<div class="res-section">
+  <div class="res-sec-hdr">Material</div>
+  ${row("Material",mat)}
+  ${row("Density",dens.toFixed(4)+" g/cm³")}
+  ${row("Price / gram",cur+" "+ppg.toFixed(4))}
+</div><div class="res-divider"></div>
+<div class="res-section">
+  <div class="res-sec-hdr">Dimensions</div>
+  ${row("Length",L.toFixed(3)+" mm")}
+  ${row("Width",W.toFixed(3)+" mm")}
+  ${row("Height / Thk",H.toFixed(3)+" mm")}
+</div><div class="res-divider"></div>
+<div class="res-section">
+  <div class="res-sec-hdr">Raw Blank</div>
+  ${row("Volume",Vtc.toFixed(4)+" cm³")}
+  ${row("Weight",wt.toFixed(4)+" g")}
+  ${row("COST",cur+" "+cost.toFixed(2),"green")}
+</div>`;
+  recs.push({
+    "Aperture":"Rectangular","Block No":recs.length+1,"Material":mat,
+    "Density(g/cm3)":dens.toFixed(3),"Price/gram":cur+" "+ppg.toFixed(4),
+    "L(mm)":L.toFixed(3),"W(mm)":W.toFixed(3),"H(mm)":H.toFixed(3),
+    "BlankVol(cm3)":Vtc.toFixed(4),"BlankWt(g)":wt.toFixed(4),
+    "BlankCost":cur+" "+cost.toFixed(2)
+  });
+  document.getElementById("batch-count").textContent=recs.length;
+}
+
+// ═══════════════════════════════════════
+//  SAVE CSV
+// ═══════════════════════════════════════
+function doSave(){
+  if(!recs.length){showModal("No Data","Nothing to save yet.\n\nPress Calculate for each item — each press adds one record.\nThen tap Save CSV to export.");return;}
+  // Gather all possible column headers across all records (circular & rect differ)
+  const allHdrs=[...new Set(recs.flatMap(r=>Object.keys(r)))];
+  const escape=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[
+    allHdrs.map(escape).join(","),
+    ...recs.map(r=>allHdrs.map(h=>escape(r[h]??'')).join(","))
+  ];
+  // UTF-8 BOM ensures Excel opens without encoding issues
+  const BOM="\uFEFF";
+  const blob=new Blob([BOM+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="OptiCost_"+new Date().toISOString().slice(0,19).replace(/[T:]/g,"-")+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showModal("✅ Saved",recs.length+" record(s) exported to CSV.\nOpen in Excel or Google Sheets.");
+}
+
+// ═══════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════
+function doReset(){
+  showConfirm("Reset All","Clear all inputs and recorded data?",()=>{
+    ["c-od","c-ct","c-ca1","c-ca2","s1ri","s2ri","c-price",
+     "r-L","r-W","r-H","r-price","c-cn","c-cd","r-cn","r-cd"].forEach(id=>{
+      const e=document.getElementById(id);if(e)e.value="";
+    });
+    ["c-od-chk","s1od","s2od"].forEach(id=>{document.getElementById(id).checked=false;});
+    document.getElementById("s1t").value="Plano";
+    document.getElementById("s2t").value="Plano";
+    document.getElementById("c-curr").value="INR";
+    document.getElementById("r-curr").value="INR";
+    document.getElementById("c-ct-result").textContent="";
+    ["c-mat","r-mat"].forEach(id=>{const s=document.getElementById(id);s.selectedIndex=0;matChanged(id==="c-mat"?"c":"r");});
+    surfChanged();recs=[];
+    document.getElementById("batch-count").textContent="0";
+    document.getElementById("result-text").innerHTML='<div class="res-empty">Run a calculation to see results here.</div>';
+    clearCanvas("c-canvas");clearCanvas("r-canvas");
+    showModal("Reset","All inputs cleared.");
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  LENS CROSS-SECTION DRAWING  —  correct optical sign convention
+//
+//  CT = vertex-to-vertex distance along optical axis (X-axis).
+//  Vertices:  S1 vertex at x = −CT/2,  S2 vertex at x = +CT/2
+//
+//  S1 (left, light enters from left):
+//    Convex  → bulges OUTWARD to the LEFT  → x(y) = −CT/2 − sag(y)
+//    Concave → caves INWARD  to the RIGHT  → x(y) = −CT/2 + sag(y)
+//    Plano   → flat                         → x(y) = −CT/2
+//
+//  S2 (right, light exits to right):
+//    Convex  → bulges OUTWARD to the RIGHT → x(y) = +CT/2 + sag(y)
+//    Concave → caves INWARD  to the LEFT   → x(y) = +CT/2 − sag(y)
+//    Plano   → flat                         → x(y) = +CT/2
+//
+//  sag(y):  exact spherical = R − √(R²−y²),  parabolic fallback if ROC not given
+//  Canvas uses INDEPENDENT sX / sY scales so thin lenses (OD >> CT) display well.
+// ════════════════════════════════════════════════════════════
+function drawLensCanvas(id, p){
+  const canvas = document.getElementById(id);
+  const CW = canvas.offsetWidth || 320;
+  const CH = parseInt(canvas.getAttribute("height")) || 220;
+  canvas.width = CW; canvas.height = CH;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, CW, CH);
+
+  const {OD, CT, CA1, CA2, s1, s2, g1, g2} = p;
+  if(OD <= 0 || CT <= 0) return;
+
+  const roc1 = parseFloat(document.getElementById("s1ri").value) || 0;
+  const roc2 = parseFloat(document.getElementById("s2ri").value) || 0;
+  const hOD = OD/2, hCA1 = CA1/2, hCA2 = CA2/2;
+
+  // Spherical sag at height absY, clamped to aperture hCA
+  function getSag(roc, hCA, gMax, absY){
+    const aY = Math.min(absY, hCA);
+    if(gMax <= 0) return 0;
+    if(roc > 0 && roc >= aY) return roc - Math.sqrt(Math.max(0, roc*roc - aY*aY));
+    return gMax * (aY/hCA) ** 2;   // parabolic fallback
+  }
+
+  // Surface x-positions (in lens mm coords, origin = CT midpoint)
+  //
+  // sag(y): 0 at optical axis, gMax at aperture edge — always ≥ 0
+  //
+  // S1 (LEFT surface):
+  //   Convex  "(" — bulges LEFT:  vertex at −CT/2−g1 (leftmost), edge at −CT/2
+  //                                x(y) = −CT/2 − g1 + sag(y)
+  //   Concave ")" — caves  LEFT:  vertex at −CT/2 (rightmost), edge at −CT/2−g1
+  //                                x(y) = −CT/2 − sag(y)
+  //   Plano         flat at x = −CT/2
+  //
+  // S2 (RIGHT surface):
+  //   Convex  ")" — bulges RIGHT: vertex at +CT/2+g2 (rightmost), edge at +CT/2
+  //                                x(y) = +CT/2 + g2 − sag(y)
+  //   Concave "(" — caves  RIGHT: vertex at +CT/2 (leftmost), edge at +CT/2+g2
+  //                                x(y) = +CT/2 + sag(y)
+  //   Plano         flat at x = +CT/2
+  //
+  // Combined:  biconvex  = ()   biconcave = )(
+  //            S1cvx+S2ccv = ((   S1ccv+S2cvx = ))
+  function xS1(y){
+    const sg = getSag(roc1, hCA1, g1, Math.abs(y));
+    if(s1 === "convex")  return -CT/2 - g1 + sg;  // ( shape: leftmost at axis
+    if(s1 === "concave") return -CT/2 - sg;        // ) shape: rightmost at axis
+    return -CT/2;
+  }
+  function xS2(y){
+    const sg = getSag(roc2, hCA2, g2, Math.abs(y));
+    if(s2 === "convex")  return +CT/2 + g2 - sg;  // ) shape: rightmost at axis
+    if(s2 === "concave") return +CT/2 + sg;        // ( shape: leftmost at axis
+    return +CT/2;
+  }
+
+  // Compute actual horizontal extent so we can centre & scale correctly
+  // Sample vertex (y=0) and edge (y=hCA) for each surface
+  const xs1v = xS1(0), xs1e = xS1(hCA1);
+  const xs2v = xS2(0), xs2e = xS2(hCA2);
+  const xMin = Math.min(xs1v, xs1e, xs2v, xs2e) - 0.5;
+  const xMax = Math.max(xs1v, xs1e, xs2v, xs2e) + 0.5;
+  const spanX = xMax - xMin;
+
+  // TRUE 1:1 ASPECT RATIO — single scale for both X and Y
+  // so CT:OD proportion is preserved exactly as in real life
+  const padX = 52, padY = 32;  // padY: room for OD label top and bottom
+  const s = Math.min((CW - padX*2) / spanX, (CH - padY*2) / OD);
+  if(s <= 0) return;
+  const sX = s, sY = s;
+
+  // Centre the lens in the canvas
+  const lensXctr = (xMin + xMax) / 2;
+  const ox = CW/2 - lensXctr * sX;
+  const cy = CH/2;
+
+  // Convert mm coords → canvas pixels
+  const px  = xmm => ox + xmm * sX;
+  const py  = ymm => cy - ymm * sY;
+
+  const N = 200;
+  const ys = []; for(let i = 0; i <= N; i++) ys.push(hOD - OD*i/N);
+  const LP = ys.map(y => [px(xS1(y)), py(y)]);
+  const RP = ys.map(y => [px(xS2(y)), py(y)]);
+
+  // ── Glass fill (theme-aware colours) ─────────────────────
+  const cs = getComputedStyle(document.documentElement);
+  const lf1 = cs.getPropertyValue('--lens-fill1').trim() || 'rgba(6,34,90,0.65)';
+  const lf2 = cs.getPropertyValue('--lens-fill2').trim() || 'rgba(14,60,140,0.48)';
+  // Theme-aware stroke/label colours
+  const cAccent  = cs.getPropertyValue('--accent').trim()  || '#22d3ee';
+  const cAccent2 = cs.getPropertyValue('--accent2').trim() || '#c084fc';
+  const cAmber   = cs.getPropertyValue('--amber').trim()   || '#fbbf24';
+  const cRed     = cs.getPropertyValue('--red').trim()     || '#f87171';
+  const cMuted   = cs.getPropertyValue('--muted').trim()   || '#7db0cc';
+  // S2 outline slightly lighter shade of accent
+  const cS2 = cAccent;
+  ctx.beginPath();
+  LP.forEach((pt, i) => i ? ctx.lineTo(...pt) : ctx.moveTo(...pt));
+  [...RP].reverse().forEach(pt => ctx.lineTo(...pt));
+  ctx.closePath();
+  const grd = ctx.createLinearGradient(px(xs1v), 0, px(xs2v), 0);
+  grd.addColorStop(0,   lf1);
+  grd.addColorStop(0.5, lf2);
+  grd.addColorStop(1,   lf1);
+  ctx.fillStyle = grd; ctx.fill();
+
+  // Shimmer highlight
+  ctx.save();
+  ctx.beginPath();
+  LP.forEach((pt, i) => i ? ctx.lineTo(...pt) : ctx.moveTo(...pt));
+  [...RP].reverse().forEach(pt => ctx.lineTo(...pt));
+  ctx.closePath(); ctx.clip();
+  const shim = ctx.createLinearGradient(0, py(hOD), 0, py(-hOD));
+  shim.addColorStop(0,   "rgba(180,230,255,0.24)");
+  shim.addColorStop(0.5, "rgba(180,230,255,0.04)");
+  shim.addColorStop(1,   "rgba(180,230,255,0.24)");
+  ctx.fillStyle = shim; ctx.fill(); ctx.restore();
+
+  // ── Outlines ──────────────────────────────────────────────
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  // S1 curve
+  ctx.beginPath(); LP.forEach((pt, i) => i ? ctx.lineTo(...pt) : ctx.moveTo(...pt));
+  ctx.strokeStyle = cAccent; ctx.lineWidth = 2.2; ctx.stroke();
+  // S2 curve
+  ctx.beginPath(); RP.forEach((pt, i) => i ? ctx.lineTo(...pt) : ctx.moveTo(...pt));
+  ctx.strokeStyle = cS2; ctx.lineWidth = 2.2; ctx.stroke();
+  // Top & bottom rim edges
+  ctx.beginPath(); ctx.moveTo(...LP[0]); ctx.lineTo(...RP[0]);
+  ctx.strokeStyle = cAccent; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...LP[N]); ctx.lineTo(...RP[N]);
+  ctx.strokeStyle = cAccent; ctx.lineWidth = 1.8; ctx.stroke();
+
+  // ── CA boundary lines ─────────────────────────────────────
+  const drawCAline = (hCA, color) => {
+    if(hCA >= hOD - 0.3) return;
+    const yt = py(hCA), yb = py(-hCA);
+    const xl = px(xS1(hCA)) - 8, xr = px(xS2(hCA)) + 8;
+    ctx.save(); ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = color; ctx.lineWidth = 1.3;
+    [yt, yb].forEach(yy => {
+      ctx.beginPath(); ctx.moveTo(xl, yy); ctx.lineTo(xr, yy); ctx.stroke();
+    });
+    ctx.restore();
+  };
+  drawCAline(hCA1, cAccent2 + "cc");
+  if(Math.abs(hCA2 - hCA1) > 0.4)
+    drawCAline(hCA2, cAmber + "bb");
+
+  // ── Optical axis ─────────────────────────────────────────
+  ctx.save(); ctx.setLineDash([7, 6]);
+  ctx.strokeStyle = cRed; ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(px(xs1v) - 12, cy);
+  ctx.lineTo(px(xs2v) + 12, cy);
+  ctx.stroke(); ctx.globalAlpha = 1; ctx.restore();
+
+  // ── OD tick marks ─────────────────────────────────────────
+  ctx.strokeStyle = cAmber; ctx.lineWidth = 2.0;
+  [py(hOD), py(-hOD)].forEach(yy => {
+    ctx.beginPath(); ctx.moveTo(CW/2 - 13, yy); ctx.lineTo(CW/2 + 13, yy); ctx.stroke();
+  });
+
+  // ── OD diameter arrow on LEFT side ────────────────────────
+  const arrowX = Math.min(px(xs1v), px(xs1e)) - 18;
+  const topY = py(hOD), botY = py(-hOD);
+  ctx.strokeStyle = cAmber; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(arrowX, topY); ctx.lineTo(arrowX, botY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(arrowX-4, topY+7); ctx.lineTo(arrowX, topY); ctx.lineTo(arrowX+4, topY+7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(arrowX-4, botY-7); ctx.lineTo(arrowX, botY); ctx.lineTo(arrowX+4, botY-7); ctx.stroke();
+  ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(arrowX+6, topY); ctx.lineTo(px(xs1e)+2, topY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(arrowX+6, botY); ctx.lineTo(px(xs1e)+2, botY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.font = "bold 9px 'Nunito',sans-serif";
+  ctx.fillStyle = cAmber;
+  ctx.translate(arrowX - 9, (topY + botY) / 2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = "center";
+  ctx.fillText("⌀OD=" + OD + " mm", 0, 0);
+  ctx.restore();
+
+  // ── CT dimension — arrow at optical axis ──────────────────
+  const ctX1 = px(xS1(0));
+  const ctX2 = px(xS2(0));
+  const ctArrY = cy + 18;
+  ctx.strokeStyle = cAccent; ctx.lineWidth = 1.4; ctx.setLineDash([]);
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(ctX1, cy - 4); ctx.lineTo(ctX1, ctArrY + 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ctX2, cy - 4); ctx.lineTo(ctX2, ctArrY + 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ctX1, ctArrY); ctx.lineTo(ctX2, ctArrY); ctx.stroke();
+  const ah = 5;
+  ctx.beginPath(); ctx.moveTo(ctX1+ah, ctArrY-3); ctx.lineTo(ctX1, ctArrY); ctx.lineTo(ctX1+ah, ctArrY+3); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ctX2-ah, ctArrY-3); ctx.lineTo(ctX2, ctArrY); ctx.lineTo(ctX2-ah, ctArrY+3); ctx.stroke();
+  ctx.font = "bold 9px 'Nunito',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = cAccent;
+  ctx.fillText("CT = " + CT.toFixed(2) + " mm", (ctX1 + ctX2) / 2, ctArrY + 14);
+  ctx.textAlign = "left";
+
+  // ── S1 / S2 labels ────────────────────────────────────────
+  ctx.font = "bold 10px 'Nunito',sans-serif";
+  ctx.fillStyle = cAccent;  ctx.fillText("S1", LP[N>>1][0] - 24, cy + 4);
+  ctx.fillStyle = cS2;      ctx.fillText("S2", RP[N>>1][0] + 5,  cy + 4);
+}
+
+function liveDrawLens(){
+  const od=parseFloat(document.getElementById("c-od").value);
+  const ct=getCTVal();
+  const summary=document.getElementById("live-summary");
+  if(!(od>0)||!(ct>0)){
+    if(summary) summary.style.display="none";
+    return;
+  }
+  try{
+    const s1=document.getElementById("s1t").value.toLowerCase();
+    const s2=document.getElementById("s2t").value.toLowerCase();
+    const ca1=parseFloat(document.getElementById("c-ca1").value)||od;
+    const ca2=parseFloat(document.getElementById("c-ca2").value)||od;
+    if(ca1>od*1.001||ca2>od*1.001) return;
+    const g1=calcSag(s1,document.getElementById("s1ri").value,ca1);
+    const g2=calcSag(s2,document.getElementById("s2ri").value,ca2);
+    drawLensCanvas("c-canvas",{OD:od,CT:ct,CA1:ca1,CA2:ca2,s1,s2,g1,g2});
+
+    // Live weight estimate
+    const matSel=document.getElementById("c-mat").value;
+    let dens=matSel==="Custom Density"
+      ? parseFloat(document.getElementById("c-cd").value)||0
+      : getDens(matSel)||0;
+    if(dens>0 && summary){
+      const {Vrb,Vt}=lensVol(od,ca1,ca2,g1,g2,s1,s2,ct);
+      const lVol=Vt/1000, bVol=Vrb/1000;
+      const lWt=lVol*dens, bWt=bVol*dens;
+      document.getElementById("lw-lens-wt").textContent=lWt.toFixed(3)+" g";
+      document.getElementById("lw-blank-wt").textContent=bWt.toFixed(3)+" g";
+      summary.style.display="block";
+    } else if(summary){
+      summary.style.display="none";
+    }
+  }catch(e){ if(summary) summary.style.display="none"; }
+}
+
+function liveDrawRect(){
+  const L=parseFloat(document.getElementById("r-L").value);
+  const W=parseFloat(document.getElementById("r-W").value);
+  const H=parseFloat(document.getElementById("r-H").value);
+  const summary=document.getElementById("r-live-summary");
+  if(L>0&&H>0) drawRectCanvas("r-canvas",{L,H});
+  if(!(L>0)||!(W>0)||!(H>0)){if(summary)summary.style.display="none";return;}
+  const matSel=document.getElementById("r-mat").value;
+  const dens=matSel==="Custom Density"
+    ?parseFloat(document.getElementById("r-cd").value)||0
+    :getDens(matSel)||0;
+  if(dens>0&&summary){
+    const vol=L*W*H/1000;
+    const wt=vol*dens;
+    document.getElementById("r-lw-wt").textContent=wt.toFixed(3)+" g";
+    document.getElementById("r-lw-vol").textContent=vol.toFixed(4)+" cm³";
+    summary.style.display="block";
+  } else if(summary){summary.style.display="none";}
+}
+function clearCanvas(id){
+  const c=document.getElementById(id);c.width=c.offsetWidth||320;
+  c.getContext("2d").clearRect(0,0,c.width,c.height);
+}
+function drawRectCanvas(id,{L,H}){
+  const canvas=document.getElementById(id);
+  const W2=canvas.offsetWidth||320,H2=parseInt(canvas.getAttribute("height"))||130;
+  canvas.width=W2;canvas.height=H2;
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,W2,H2);
+  if(L<=0||H<=0) return;
+  const pad=20,sc=Math.min((W2-pad*2)/L,(H2-pad*2)/H);
+  const dw=L*sc,dh=H*sc,x0=(W2-dw)/2,y0=(H2-dh)/2;
+  ctx.shadowColor="rgba(0,0,0,0.4)";ctx.shadowBlur=10;ctx.shadowOffsetX=4;ctx.shadowOffsetY=4;
+  ctx.fillStyle="rgba(4,40,86,0.45)";
+  ctx.beginPath();ctx.roundRect(x0,y0,dw,dh,8);ctx.fill();ctx.shadowColor="transparent";
+  ctx.fillStyle="rgba(40,98,146,0.18)";
+  ctx.beginPath();ctx.roundRect(x0,y0+dh*.54,dw,dh*.46,8);ctx.fill();
+  ctx.strokeStyle="#22d3ee";ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.roundRect(x0,y0,dw,dh,8);ctx.stroke();
+  const my=y0+dh/2;
+  ctx.save();ctx.setLineDash([8,8]);ctx.strokeStyle="rgba(248,113,113,0.85)";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(x0,my);ctx.lineTo(x0+dw,my);ctx.stroke();ctx.restore();
+  ctx.strokeStyle="#fbbf24";ctx.lineWidth=1.8;
+  [x0,x0+dw].forEach(xi=>{ctx.beginPath();ctx.moveTo(xi,my-8);ctx.lineTo(xi,my+8);ctx.stroke();});
+}
+
+// ═══════════════════════════════════════
+//  ABOUT / MODAL
+// ═══════════════════════════════════════
+function showAbout(){
+  showModal("About OptiCost",
+`OptiCost — LRMCE  v2.0 (Web)
+
+Developed by: Priya Gavshinde
+Organisation: Optics & Allied Engg. Pvt. Ltd.
+
+Features:
+• Circular & Rectangular aperture modes
+• Accurate CA-aware cross-section preview
+• CT arithmetic expressions (e.g. 6+2)
+• Editable material library (browser-saved)
+• Batch recording + CSV export
+
+Contact:
+www.opticsindia.com
++91-9886654729 | info@opticsindia.com
+
+© 2025 Optica. All rights reserved.`);
+}
+
+let _modalOkCb=null;
+function showModal(title,msg,okCb){
+  _modalOkCb=okCb||null;
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-msg").textContent=msg;
+  document.getElementById("modal-btns").innerHTML='<button class="mbtn-ok" onclick="closeModal()">OK</button>';
+  document.getElementById("modal-overlay").style.display="flex";
+}
+function showConfirm(title,msg,yes){
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-msg").textContent=msg;
+  document.getElementById("modal-btns").innerHTML=
+    '<button class="mbtn-ok" onclick="_cY()">Yes</button><button class="mbtn-cancel" onclick="closeModal()">No</button>';
+  window._cYcb=yes;
+  document.getElementById("modal-overlay").style.display="flex";
+}
+window._cY=function(){closeModal();if(window._cYcb)window._cYcb();}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById("modal-overlay")) return;
+  document.getElementById("modal-overlay").style.display="none";
+  if(_modalOkCb){const cb=_modalOkCb;_modalOkCb=null;cb();}
+}
+function v(id){return(document.getElementById(id)||{value:""}).value;}
+
+// ═══════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════
+const THEMES=['dark','light','white','warm','green','steel','purple','red'];
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t==='dark'?'':t);
+  THEMES.forEach(x=>{const el=document.getElementById('sw-'+x);if(el)el.classList.toggle('active',x===t);});
+  localStorage.setItem('opticost_theme',t);
+  liveDrawLens();
+}
+function toggleThemePanel(){document.getElementById('theme-panel').classList.toggle('open');}
+document.addEventListener('click',e=>{
+  const p=document.getElementById('theme-panel');
+  if(p&&p.classList.contains('open')&&!p.contains(e.target)&&!e.target.closest('.theme-fab-btn'))
+    p.classList.remove('open');
+});
+
+window.addEventListener("load",()=>{
+  loadMaterials();populateMats();surfChanged();
+  const saved=localStorage.getItem('opticost_theme')||'dark';
+  setTheme(saved);
+  // Default user seed
+  const users=getUsers();
+  if(!users["optica"]){
+    const exp=new Date();exp.setFullYear(exp.getFullYear()+10);
+    users["optica"]={password:btoa("shreeganesha"),expires:exp.toISOString()};
+    saveUsers(users);
+  }
+});
+</script>
+<!-- Theme switcher -->
+<div class="theme-fab">
+  <button class="theme-fab-btn" onclick="toggleThemePanel()" title="Change Theme">🎨 THEME</button>
+</div>
+<div class="theme-panel" id="theme-panel">
+  <div style="font-size:.68rem;color:var(--muted);font-weight:700;margin-bottom:2px;text-align:center;letter-spacing:1px">THEME</div>
+  <button class="theme-swatch active" id="sw-dark"   onclick="setTheme('dark')"   style="background:#060e18;color:#22d3ee;border-color:#22d3ee">🌑 Dark</button>
+  <button class="theme-swatch"        id="sw-light"  onclick="setTheme('light')"  style="background:#f4f7fb;color:#1d4ed8">☀️ Light</button>
+  <button class="theme-swatch"        id="sw-white"  onclick="setTheme('white')"  style="background:#ffffff;color:#222;border:2px solid #ddd">⬜ White</button>
+  <button class="theme-swatch"        id="sw-steel"  onclick="setTheme('steel')"  style="background:#0f1923;color:#5ba8e5">🔵 Steel</button>
+  <button class="theme-swatch"        id="sw-purple" onclick="setTheme('purple')" style="background:#0e0818;color:#a78bfa">💜 Purple</button>
+  <button class="theme-swatch"        id="sw-green"  onclick="setTheme('green')"  style="background:#071810;color:#4ade80">🌿 Green</button>
+  <button class="theme-swatch"        id="sw-warm"   onclick="setTheme('warm')"   style="background:#1a1208;color:#f59e0b">🔥 Warm</button>
+  <button class="theme-swatch"        id="sw-red"    onclick="setTheme('red')"    style="background:#180808;color:#f87171">🔴 Red</button>
+</div>
+
+</body>
+</html>
